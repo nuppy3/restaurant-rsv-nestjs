@@ -1,4 +1,8 @@
 {
   // "typescript.tsserver.experimental.enableProjectDiagnostics": false
-  "jest.runMode": "on-demand"
+  "jest.runMode": "on-demand",
+   // e2e テスト(xxx.e2e-spec.ts)も、テスト用のアイコンで表示する(Material Icon Theme)
+  "material-icon-theme.files.associations": {
+    "*.e2e-spec.ts": "test-ts"
+  }
 }
