@@ -59,20 +59,20 @@ describe('■■■ Districts API (e2e) ■■■', () => {
 
       // res.body は any 型なので、as でlintエラー防止
       const body = res.body as PaginatedDistrictResponseDto;
-      // 1. ルートが配列で、期待する件数（8都市）であること
+      // 1. ルートが配列で、期待する件数（7地区）であること
       expect(Array.isArray(body.data)).toBe(true);
       expect(body.data).toHaveLength(7);
 
       // 2. body 検証
       // toMatchObject: 期待値に書いた項目だけを比べる(書いていない項目は無視)
-      // 配列は件数・並び順も一致する必要がある(8件・sortOrder 順の検証にもなる)
+      // 配列は件数・並び順も一致する必要がある(7件・sortOrder 順の検証にもなる)
       expect(res.body as PaginatedDistrictResponseDto).toMatchObject(
         createExpectedPaginatedDistrictResponseDto(),
       );
     });
 
-    // ?name=谷で部分一致の確認(渋谷)
-    it('正常系： クエリーパラメーターの通り、ページネーション化された都市一覧が返却されること', async () => {
+    // ?name=渋で部分一致の確認(渋谷)
+    it('正常系： クエリーパラメーターの通り、ページネーション化された地区一覧(name の部分一致)が返却されること', async () => {
       // パラメーター
       const filter = { name: '渋' } satisfies DistrictFilter;
 
@@ -90,7 +90,7 @@ describe('■■■ Districts API (e2e) ■■■', () => {
 
       // res.body は any 型なので、as でlintエラー防止
       const body = res.body as PaginatedDistrictResponseDto;
-      // 検証：ルートが配列で、期待する件数（8都市）であること
+      // 検証：ルートが配列で、期待する件数（1件: 渋谷）であること
       expect(Array.isArray(body.data)).toBe(true);
       expect(body.data).toHaveLength(1);
 
@@ -121,7 +121,7 @@ describe('■■■ Districts API (e2e) ■■■', () => {
       '異常系： $testCase の場合、400(Bad Request)が返却されること',
       async ({ query, field }) => {
         // test対象API呼び出し
-        // ValidationPipe が FindAllCityQueryDto のチェックで弾くので、Controller は呼ばれない
+        // ValidationPipe が FindAllDistrictsQueryDto のチェックで弾くので、Controller は呼ばれない
         const res = await request(app.getHttpServer())
           .get('/districts')
           .query(query)
@@ -139,10 +139,10 @@ describe('■■■ Districts API (e2e) ■■■', () => {
   });
 
   //---------------------------------------------
-  // GET /districts/option TEST
+  // GET /districts/options TEST
   //---------------------------------------------
   describe('GET /districts/options', () => {
-    it('正常系： 公開中の都市一覧(districts付き全項目)がsortOrdr順(asc)で返却されること', async () => {
+    it('正常系： 公開中の地区の選択肢(id・code・name のみ)が sortOrder 順で返却されること', async () => {
       // HTTP サーバーにリクエストを送って、レスポンスを検証するためのテスト用ライブラリ
       // ① request(app.getHttpServer()): どのサーバーに送るか
       const res = await request(app.getHttpServer())
@@ -152,16 +152,16 @@ describe('■■■ Districts API (e2e) ■■■', () => {
         .expect(200);
 
       // res.body は any 型なので、as でlintエラー防止
-      const body = res.body as DistrictOptionResponseDto;
+      const body = res.body as DistrictOptionResponseDto[];
 
-      // 1. ルートが配列で、期待する件数（8都市）であること
+      // 1. ルートが配列で、期待する件数（7地区）であること
       expect(Array.isArray(body)).toBe(true);
       expect(body).toHaveLength(7);
 
       // 2. body 検証 ⭐️現状、東京以外はdistricts無し
-      // toMatchObject: 期待値に書いた項目だけを比べる(書いていない項目は無視)
-      // 配列は件数・並び順も一致する必要がある(8件・sortOrder 順の検証にもなる)
-      expect(res.body as DistrictOptionResponseDto[]).toMatchObject(
+      // toEqual: 余計な項目(slug・statusLabel など)があると失敗する。id・code・name だけが返ることを確かめるため
+      // (toMatchObject は期待値に無い項目を無視するので、余計な項目が混ざっても通ってしまう)
+      expect(res.body as DistrictOptionResponseDto[]).toEqual(
         createExpectedDistrictOptionDto(),
       );
     });
@@ -172,7 +172,7 @@ describe('■■■ Districts API (e2e) ■■■', () => {
   // 正常系/404
   //---------------------------------------------
   describe('GET /districts/code/:code', () => {
-    // 001 で東京(statusLabel・prefectureName 付き)
+    // 00002 で恵比寿(statusLabel・cityName 付き)
     it('正常系： code に紐づく地区の詳細が返却されること', async () => {
       // パラメーター（恵比寿)
       const code = '00002';
@@ -197,7 +197,7 @@ describe('■■■ Districts API (e2e) ■■■', () => {
     });
 
     // code/999 で 404	例外 → HTTP 404
-    it('異常系： 不正パラメーターのため、該当する都市が存在しないエラー(404)が発生すること', async () => {
+    it('異常系： 不正パラメーターのため、該当する地区が存在しないエラー(404)が発生すること', async () => {
       // パラメーター
       const code = '99999';
 
@@ -210,9 +210,9 @@ describe('■■■ Districts API (e2e) ■■■', () => {
         // ③ ステータス検証
         .expect(404);
 
-      // 検証: ValidationPipe のエラー形式({ statusCode, message: string[], error })で、
-      // 違反した項目名がメッセージに含まれること(どの項目で弾かれたかの確認)
-      const body = res.body as { statusCode: number; message: string[] };
+      // 検証: NotFoundException のエラー形式({ statusCode, message: string, error })で、
+      // メッセージに指定した code が含まれること
+      const body = res.body as { statusCode: number; message: string };
       expect(body.statusCode).toBe(404);
       expect(body.message).toEqual(
         `codeに関連する地区情報が存在しません!! code: ${code}`,
@@ -239,7 +239,7 @@ describe('■■■ Districts API (e2e) ■■■', () => {
     });
 
     // 00003 広尾
-    it('正常系： id に紐づく都市の詳細が返却されること', async () => {
+    it('正常系： id に紐づく地区の詳細が返却されること', async () => {
       // test対象API呼び出し
       // HTTP サーバーにリクエストを送って、レスポンスを検証するためのテスト用ライブラリ
       // ① request(app.getHttpServer()): どのサーバーに送るか
@@ -254,17 +254,17 @@ describe('■■■ Districts API (e2e) ■■■', () => {
 
       // 期待値作成： body
       // ⭐️このコードいいね： dto[]からdtoを取得して、...dtoで{}にdtoを展開して、idを上書き
-      // 期待値作成： body(東京の期待値を取り出し、id だけ API で取得した値に差し替える)
-      const expectedCityDto = {
+      // 期待値作成： body(広尾の期待値を取り出し、id だけ API で取得した値に差し替える)
+      const expectedDistrictDto = {
         ...createExpectedDistrictResponseDto().find(
-          (cityDto) => cityDto.code === hirooCode,
+          (districtDto) => districtDto.code === hirooCode,
         )!,
         id: hirooId,
       };
 
       // 検証: body
       // toMatchObject: 期待値に書いた項目だけを比べる(書いていない項目は無視)
-      expect(body).toMatchObject(expectedCityDto);
+      expect(body).toMatchObject(expectedDistrictDto);
     });
 
     it('異常系： 存在しない id(UUID 形式)の場合、404(Not Found)が返却されること', async () => {
