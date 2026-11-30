@@ -102,6 +102,7 @@ describe('■■■ Cities API (e2e) ■■■', () => {
       );
     });
 
+    // メモ：実施はここまでしなくてもいいかな。
     // ?size=0・?page=0・?size=abc で 400(it.each)	ValidationPipe(UT では動かない)
     // $testCase: it.each にオブジェクトの行を渡すと、テスト名の $xxx に行の値が入る
     it.each([
@@ -194,6 +195,7 @@ describe('■■■ Cities API (e2e) ■■■', () => {
 
   //---------------------------------------------
   // GET /cities/code/:code TEST(findByCode)
+  // 正常系/404
   //---------------------------------------------
   describe('GET /cities/code/:code', () => {
     // 001 で東京(statusLabel・prefectureName 付き)
@@ -248,6 +250,7 @@ describe('■■■ Cities API (e2e) ■■■', () => {
 
   //---------------------------------------------
   // GET /cities/:id TEST(findOne)
+  // 正常系/404/400
   //---------------------------------------------
   describe('GET /cities/:id', () => {
     // 東京の id(seed 実行時に DB で採番されるため、固定値では書けない)
