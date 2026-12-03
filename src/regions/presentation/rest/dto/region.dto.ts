@@ -10,7 +10,6 @@ import {
   Min,
 } from 'class-validator';
 import { PaginatedResult } from '../../../../common/interfaces/paginated-result.interface';
-import { PaginationMetaDto } from '../../../../stores/dto/store.dto';
 import { Region, RegionStatus } from '../../../domain/regions.model';
 import { SortBy, SortOrder } from '../../../query/region.filter';
 
@@ -250,7 +249,7 @@ export class RegionOptionResponseDto implements RegionOptionResponseShape {
 /**
  * ページネーション情報DTO(metaデータ)
  */
-export class PagenationMetaDto {
+export class PaginationMetaDto {
   // 総件数
   totalCount: number;
   // ページ
@@ -290,9 +289,9 @@ export class PaginatedRegionResponseDto implements PaginatedResult<RegionRespons
   data: RegionResponseDto[];
 
   @Type(() => PaginationMetaDto)
-  meta: PagenationMetaDto;
+  meta: PaginationMetaDto;
 
-  constructor(data: RegionResponseDto[], meta: PagenationMetaDto) {
+  constructor(data: RegionResponseDto[], meta: PaginationMetaDto) {
     this.data = data;
     this.meta = meta;
   }

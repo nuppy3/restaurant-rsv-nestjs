@@ -134,7 +134,9 @@ export class RegionsController {
    * @returns エリア情報詳細(IDに関連する)
    */
   @Get(':id')
-  async findOne(@Param('id') id: string): Promise<RegionResponseDto> {
+  async findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<RegionResponseDto> {
     // エリア情報取得
     const region = await this.regionsQueryService.getDetailByIdOrThrow(id);
     // domain → dto
