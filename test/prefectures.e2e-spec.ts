@@ -57,19 +57,19 @@ describe('■■■ Prefectures API (e2e) ■■■', () => {
 
       // res.body は any 型なので、as でlintエラー防止
       const body = res.body as PaginatedPrefectureResponseDto;
-      // 1. ルートが配列で、期待する件数（8都道府県）であること
+      // 1. ルートが配列で、期待する件数（既定のページサイズ 20件）であること
       expect(Array.isArray(body.data)).toBe(true);
       expect(body.data).toHaveLength(20);
 
       // 2. body 検証
       // toMatchObject: 期待値に書いた項目だけを比べる(書いていない項目は無視)
-      // 配列は件数・並び順も一致する必要がある(8件・code 昇順の検証にもなる)
+      // 配列は件数・並び順も一致する必要がある(20件・code 昇順の検証にもなる)
       expect(res.body as PaginatedPrefectureResponseDto).toMatchObject(
         createExpectedPaginatedPrefectureResponseDto(),
       );
     });
 
-    // ?page=2&size=3 で3件(code 004〜006)	skip / take の計算
+    // ?page=2&size=10 で10件(code 11〜20)	skip / take の計算
     it('正常系： クエリーパラメーターの通り、ページネーション化された都道府県一覧が返却されること', async () => {
       // パラメーター
       const filter = { page: 2, size: 10 } satisfies PrefectureFilter;
@@ -80,15 +80,15 @@ describe('■■■ Prefectures API (e2e) ■■■', () => {
       const res = await request(app.getHttpServer())
         // ② メソッドとPath
         .get('/prefectures')
-        // クエリパラメータ(GET /prefectures?name=中 になる)
-        // 🗒パスに直接書いても同じ意味（.get('/prefectures?name=中')）
+        // クエリパラメータ(GET /prefectures?page=2&size=10 になる)
+        // 🗒パスに直接書いても同じ意味（.get('/prefectures?page=2&size=10')）
         .query(filter)
         // ③ ステータス検証
         .expect(200);
 
       // res.body は any 型なので、as でlintエラー防止
       const body = res.body as PaginatedPrefectureResponseDto;
-      // 検証：ルートが配列で、期待する件数（2件: 中部/中国）であること
+      // 検証：ルートが配列で、期待する件数（10件: 埼玉県〜長野県）であること
       expect(Array.isArray(body.data)).toBe(true);
       expect(body.data).toHaveLength(10);
 
@@ -163,7 +163,7 @@ describe('■■■ Prefectures API (e2e) ■■■', () => {
       );
     });
 
-    // code/999 で 404	例外 → HTTP 404
+    // code/99 で 404	例外 → HTTP 404
     it('異常系： 不正パラメーターのため、該当する都道府県が存在しないエラー(404)が発生すること', async () => {
       // パラメーター
       const code = '99';
@@ -192,12 +192,12 @@ describe('■■■ Prefectures API (e2e) ■■■', () => {
   // 正常系/404/400
   //---------------------------------------------
   describe('GET /prefectures/:id', () => {
-    // 関東の id(seed 実行時に DB で採番されるため、固定値では書けない)
+    // 石川県の id(seed 実行時に DB で採番されるため、固定値では書けない)
     const ishikawaCode = '17';
     let ishikawaId: string;
     const NOT_EXIST_ID = '8c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f';
 
-    // 前準備: code(seed で固定の '03')から、関東の id を取得しておく
+    // 前準備: code(seed で固定の '17')から、石川県の id を取得しておく
     beforeAll(async () => {
       const res = await request(app.getHttpServer())
         .get(`/prefectures/code/${ishikawaCode}`)
@@ -205,7 +205,7 @@ describe('■■■ Prefectures API (e2e) ■■■', () => {
       ishikawaId = (res.body as PrefectureResponseDto).id;
     });
 
-    // 03 関東
+    // 17 石川県
     it('正常系： id に紐づく都道府県の詳細が返却されること', async () => {
       // test対象API呼び出し
       // HTTP サーバーにリクエストを送って、レスポンスを検証するためのテスト用ライブラリ
@@ -221,7 +221,7 @@ describe('■■■ Prefectures API (e2e) ■■■', () => {
 
       // 期待値作成： body
       // ⭐️このコードいいね： dto[]からdtoを取得して、...dtoで{}にdtoを展開して、idを上書き
-      // 期待値作成： body(関東の期待値を取り出し、id だけ API で取得した値に差し替える)
+      // 期待値作成： body(石川県の期待値を取り出し、id だけ API で取得した値に差し替える)
       const expectedPrefectureDto = {
         ...createExpectedPrefectureResponseDtos().find(
           (prefectureDto) => prefectureDto.code === ishikawaCode,
@@ -801,7 +801,10 @@ const createExpectedPaginatedPrefectureResponseDto = (
   if (!dto) {
     const page = overrides.page ?? 1;
     const size = overrides.size ?? 20;
-    dto = createExpectedPrefectureResponseDtos().slice((page - 1) * size, size);
+    dto = createExpectedPrefectureResponseDtos().slice(
+      (page - 1) * size,
+      page * size,
+    );
   }
 
   return {
