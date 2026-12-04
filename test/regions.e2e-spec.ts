@@ -46,7 +46,7 @@ describe('■■■ Regions API (e2e) ■■■', () => {
   // GET /regions TEST(findAllPaginated)
   //---------------------------------------------
   describe('GET /regions', () => {
-    it('正常系： ページネーション化されたエリア情報一覧がsortOrdr順(code:asc)で返却されること', async () => {
+    it('正常系： ページネーション化されたエリア情報一覧が code 昇順で返却されること', async () => {
       // test対象API呼び出し
       // HTTP サーバーにリクエストを送って、レスポンスを検証するためのテスト用ライブラリ
       // ① request(app.getHttpServer()): どのサーバーに送るか
@@ -58,19 +58,19 @@ describe('■■■ Regions API (e2e) ■■■', () => {
 
       // res.body は any 型なので、as でlintエラー防止
       const body = res.body as PaginatedRegionResponseDto;
-      // 1. ルートが配列で、期待する件数（7エリア）であること
+      // 1. ルートが配列で、期待する件数（8エリア）であること
       expect(Array.isArray(body.data)).toBe(true);
       expect(body.data).toHaveLength(8);
 
       // 2. body 検証
       // toMatchObject: 期待値に書いた項目だけを比べる(書いていない項目は無視)
-      // 配列は件数・並び順も一致する必要がある(8件・sortOrder 順の検証にもなる)
+      // 配列は件数・並び順も一致する必要がある(8件・code 昇順の検証にもなる)
       expect(res.body as PaginatedRegionResponseDto).toMatchObject(
         createExpectedPaginatedRegionResponseDto(),
       );
     });
 
-    // ?name=渋で部分一致の確認(渋谷)
+    // ?name=中で部分一致の確認(中部・中国)
     it('正常系： クエリーパラメーターの通り、ページネーション化されたエリア一覧(name の部分一致)が返却されること', async () => {
       // パラメーター
       const filter = { name: '中' } satisfies RegionFilter;
@@ -81,8 +81,8 @@ describe('■■■ Regions API (e2e) ■■■', () => {
       const res = await request(app.getHttpServer())
         // ② メソッドとPath
         .get('/regions')
-        // クエリパラメータ(GET /regions?page=2&size=3になる)
-        // 🗒パスに直接書いても同じ意味（.get('/regions?page=2&size=3')）
+        // クエリパラメータ(GET /regions?name=中 になる)
+        // 🗒パスに直接書いても同じ意味（.get('/regions?name=中')）
         .query(filter)
         // ③ ステータス検証
         .expect(200);
@@ -141,7 +141,7 @@ describe('■■■ Regions API (e2e) ■■■', () => {
   // GET /regions/options TEST
   //---------------------------------------------
   describe('GET /regions/options', () => {
-    it('正常系： 公開中のエリアの選択肢(id・code・name のみ)が sortOrder 順で返却されること', async () => {
+    it('正常系： 公開中のエリアの選択肢(id・code・name のみ)が code 昇順で返却されること', async () => {
       // HTTP サーバーにリクエストを送って、レスポンスを検証するためのテスト用ライブラリ
       // ① request(app.getHttpServer()): どのサーバーに送るか
       const res = await request(app.getHttpServer())
@@ -171,16 +171,15 @@ describe('■■■ Regions API (e2e) ■■■', () => {
   // 正常系/404
   //---------------------------------------------
   describe('GET /regions/code/:code', () => {
-    // 00002 で恵比寿(statusLabel・cityName 付き)
+    // 01 で北海道(statusLabel 付き)
     it('正常系： code に紐づくエリアの詳細が返却されること', async () => {
-      // パラメーター（恵比寿)
+      // パラメーター（北海道）
       const code = '01';
 
       // HTTP サーバーにリクエストを送って、レスポンスを検証するためのテスト用ライブラリ
       // ① request(app.getHttpServer()): どのサーバーに送るか
       const res = await request(app.getHttpServer())
-        // ② メソッドとPath(GET /regions/code/:code の :code に '001' を入れる)
-        // .get('/regions/code/001')
+        // ② メソッドとPath(GET /regions/code/:code の :code に '01' を入れる)
         .get(`/regions/code/${code}`)
         // ③ ステータス検証
         .expect(200);
@@ -224,12 +223,12 @@ describe('■■■ Regions API (e2e) ■■■', () => {
   // 正常系/404/400
   //---------------------------------------------
   describe('GET /regions/:id', () => {
-    // 広尾の id(seed 実行時に DB で採番されるため、固定値では書けない)
+    // 関東の id(seed 実行時に DB で採番されるため、固定値では書けない)
     const kantoCode = '03';
     let kantoId: string;
     const NOT_EXIST_ID = '8c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f';
 
-    // 前準備: code(seed で固定の '00003')から、広尾の id を取得しておく
+    // 前準備: code(seed で固定の '03')から、関東の id を取得しておく
     beforeAll(async () => {
       const res = await request(app.getHttpServer())
         .get(`/regions/code/${kantoCode}`)
@@ -237,7 +236,7 @@ describe('■■■ Regions API (e2e) ■■■', () => {
       kantoId = (res.body as RegionResponseDto).id;
     });
 
-    // 00003 広尾
+    // 03 関東
     it('正常系： id に紐づくエリアの詳細が返却されること', async () => {
       // test対象API呼び出し
       // HTTP サーバーにリクエストを送って、レスポンスを検証するためのテスト用ライブラリ
@@ -253,10 +252,10 @@ describe('■■■ Regions API (e2e) ■■■', () => {
 
       // 期待値作成： body
       // ⭐️このコードいいね： dto[]からdtoを取得して、...dtoで{}にdtoを展開して、idを上書き
-      // 期待値作成： body(広尾の期待値を取り出し、id だけ API で取得した値に差し替える)
+      // 期待値作成： body(関東の期待値を取り出し、id だけ API で取得した値に差し替える)
       const expectedRegionDto = {
         ...createExpectedRegionResponseDtos().find(
-          (districtDto) => districtDto.code === kantoCode,
+          (regionDto) => regionDto.code === kantoCode,
         )!,
         id: kantoId,
       };
@@ -282,7 +281,7 @@ describe('■■■ Regions API (e2e) ■■■', () => {
 /**
  * 期待値：Region Response DTO (RegionResponseDto) [] 作成 ※findAllPaginated()用
  *
- * ※id・cityId は seed 実行時に DB で決まる UUID のため、値ではなく
+ * ※id は seed 実行時に DB で決まる UUID のため、値ではなく
  * 「文字列であること」だけを検証する
  *
  * @returns Region Response DTO []
@@ -290,7 +289,7 @@ describe('■■■ Regions API (e2e) ■■■', () => {
 const createExpectedRegionResponseDtos = (): RegionResponseDto[] =>
   [
     {
-      // id・cityId は seed 実行時に DB で決まる UUID のため、値ではなく「文字列であること」だけを検証する
+      // id は seed 実行時に DB で決まる UUID のため、値ではなく「文字列であること」だけを検証する
       id: expect.any(String) as string,
       name: '北海道',
       code: '01',
@@ -375,7 +374,7 @@ const createExpectedRegionResponseDtos = (): RegionResponseDto[] =>
 /**
  * 期待値：Paginated Region Response DTO (PaginatedRegionResponseDto) [] 作成 ※findAllPaginated()用
  *
- * ※id・cityId は seed 実行時に DB で決まる UUID のため、値ではなく
+ * ※id は seed 実行時に DB で決まる UUID のため、値ではなく
  * 「文字列であること」だけを検証する
  *
  * @param overrides 項目の上書きパラメーター
@@ -411,7 +410,7 @@ const createExpectedPaginatedRegionResponseDto = (
 const createExpectedRegionOptionDto = (): RegionOptionResponseDto[] =>
   [
     {
-      // id・cityId は seed 実行時に DB で決まる UUID のため、値ではなく「文字列であること」だけを検証する
+      // id は seed 実行時に DB で決まる UUID のため、値ではなく「文字列であること」だけを検証する
       id: expect.any(String) as string,
       code: '01',
       name: '北海道',
