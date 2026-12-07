@@ -14,6 +14,7 @@
 - Node は 22 系で固定(`.nvmrc`・`engines`)
 
 ## アーキテクチャ
+- 構成: DDD のレイヤードアーキテクチャ + 依存性逆転(Repository の Port を `domain/` に置き、`infrastructure/` で実装する)
 - 1つの集約 = 1つのモジュール(`src/<複数形>/`)
   - `domain/`: Entity(`createNew` / `reconstitute` / `toSnapshot`、状態遷移は `publish` / `unpublish` / `suspend`)、Factory、Repository Port、例外(DomainException)、DomainService(他の集約をまたぐルール)
   - `infrastructure/`: Mapper(Entity ⇔ Prisma)、Repository(`save` は upsert、P2002 → 409)
