@@ -1,6 +1,6 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { City as PrismaCity } from 'generated/prisma';
+import { City as PrismaCity } from '../../../generated/prisma';
 import { PAGINATION } from '../../common/constants/pagination.constants';
 import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
 import { DistrictStatus } from '../../districts/domain/districts.model';

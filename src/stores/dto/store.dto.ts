@@ -13,7 +13,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { PaginatedResult } from 'src/common/interfaces/paginated-result.interface';
+import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
 import { type PrefectureState } from '../../prefectures/domain/prefectures.model';
 import {
   SortBy,

@@ -1,4 +1,4 @@
-import { StoreStatus } from 'generated/prisma';
+import { StoreStatus } from '../../../generated/prisma';
 import { PrefectureState } from '../../prefectures/domain/prefectures.model';
 import { Weekday } from '../stores.model';
 

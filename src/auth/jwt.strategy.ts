@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { RequestUser } from 'src/types/requestUser';
+import { RequestUser } from '../types/requestUser';
 import { JwtPayload } from '../types/jwtPayload';
 
 /**
