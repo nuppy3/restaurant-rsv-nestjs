@@ -1,14 +1,13 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
-import { City as PrismaCity } from '../../../generated/prisma';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
+import { Prisma, City as PrismaCity } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
   City,
   CityStatus,
   ReconstituteCityProps,
 } from '../domain/cities.model';
-import { Prisma } from './../../../generated/prisma/index.d';
 import { CityRepository } from './city.repository';
 
 // City Repository(Infrastructure層)のテスト
@@ -305,13 +304,17 @@ describe('□□□ City Repository TEST □□□', () => {
       it.each(['code', 'slug'])(
         '%sが重複(P2002)した場合、ConflictExceptionをスローすること',
         async (field) => {
-          // prisma mock data 作成: 一意制約違反のエラー(meta.targetに重複した項目名が入る)
+          // prisma mock data 作成: 一意制約違反のエラー(Prisma 7 では meta に制約名が入る。例: City_slug_key)
           const mockP2002Error = new PrismaClientKnownRequestError(
-            `Unique constraint failed on the fields: (\`${field}\`)`,
+            `Unique constraint failed on the constraint: \`City_${field}_key\``,
             {
               code: 'P2002',
               clientVersion: 'test-version',
-              meta: { target: [field] },
+              meta: {
+                driverAdapterError: {
+                  cause: { constraint: { index: `City_${field}_key` } },
+                },
+              },
             },
           );
           jest

@@ -10,7 +10,7 @@
 
 import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { PaginatedResult } from '../../../common/interfaces/paginated-result.interface';
 import { DistrictStatus } from '../../../districts/domain/districts.model';
 import { DistrictFilter } from '../../../districts/query/district.filter';

@@ -60,3 +60,5 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 docker
 
 /generated/prisma
+# Prisma 7(prisma-client)の生成先
+/src/generated/prisma

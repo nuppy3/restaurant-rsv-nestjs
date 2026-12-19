@@ -4,14 +4,21 @@
 // Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
+// Prisma 7: prisma-client-js は将来削除されるため、prisma-client に変更
+// output: prisma-client は TypeScript のソースを生成するので、src の中に置く(build の rootDir が ./src のため)
+// moduleFormat: このプロジェクトは CommonJS(package.json に "type": "module" がない)なので cjs を指定
+// importFileExtension: 既定の ".js" 付きの import だと Jest(ts-jest)が .ts に解決できないため、拡張子なしにする
 generator client {
-  provider = "prisma-client-js"
-  output   = "../generated/prisma"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = ""
 }
 
+// Prisma 7: 接続先(url)は schema に書けなくなった
+// CLI(db push・seed など)の接続先は prisma.config.ts、アプリの接続は PrismaService のドライバーアダプターで渡す
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 // ■スキーマ定義

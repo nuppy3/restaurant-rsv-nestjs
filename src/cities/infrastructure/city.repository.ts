@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { getUniqueConstraintFields } from '../../common/infrastructure/prisma-unique-constraint';
 import { PrismaService } from '../../prisma/prisma.service';
 import { City } from '../domain/cities.model';
 import { CityRepositoryPort } from '../domain/city.repository.port';
@@ -101,9 +102,8 @@ export class CityRepository implements CityRepositoryPort {
         'meta' in e &&
         e.code === 'P2002'
       ) {
-        // どの項目が重複したかは meta.target に配列で入っている(例: ['slug'])
-        const meta = e.meta as { target?: string[] } | undefined;
-        const field = meta?.target?.join(', ') || '不明なフィールド';
+        // どの項目が重複したかは meta の制約名から取り出す(例: 'City_slug_key' → 'slug')
+        const field = getUniqueConstraintFields(e.meta);
         throw new ConflictException(`指定された ${field} は既に存在します。`);
       }
       // P2002以外(DB接続エラー、connect先のUser・都道府県が存在しない(P2025)など)は、

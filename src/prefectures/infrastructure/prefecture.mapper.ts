@@ -1,7 +1,7 @@
 import {
   Prisma,
   Prefecture as PrismaPrefecture,
-} from '../../../generated/prisma';
+} from '../../generated/prisma/client';
 import {
   Prefecture,
   ReconstitutePrefectureProps,

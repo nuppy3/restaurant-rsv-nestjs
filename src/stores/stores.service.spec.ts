@@ -7,7 +7,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import {
   Prefecture as PrefecturePrisma,
   Store as StorePrisma,
-} from '../../generated/prisma';
+} from '../generated/prisma/client';
 import { PaginatedResult } from '../common/interfaces/paginated-result.interface';
 import { PREFECTURE_REPOSITORY_PORT } from '../prefectures/domain/prefecture.repository.port';
 import { PrefectureRepository } from '../prefectures/infrastructure/prefecture.repository';

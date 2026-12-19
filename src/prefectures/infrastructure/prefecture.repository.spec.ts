@@ -1,7 +1,7 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
-import { Prefecture as PrismaPrefecture } from '../../../generated/prisma';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
+import { Prefecture as PrismaPrefecture } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
   Prefecture,
@@ -245,11 +245,15 @@ describe('□□□ Prefecture Repository TEST □□□', () => {
     describe('異常系', () => {
       it('codeが重複(P2002)した場合、ConflictExceptionをスローすること', async () => {
         const mockP2002Error = new PrismaClientKnownRequestError(
-          'Unique constraint failed on the fields: (`code`)',
+          'Unique constraint failed on the constraint: `Prefecture_code_key`',
           {
             code: 'P2002',
             clientVersion: 'test-version',
-            meta: { target: ['code'] },
+            meta: {
+              driverAdapterError: {
+                cause: { constraint: { index: 'Prefecture_code_key' } },
+              },
+            },
           },
         );
         jest

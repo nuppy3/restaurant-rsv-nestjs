@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { getUniqueConstraintFields } from '../../common/infrastructure/prisma-unique-constraint';
 import { PrismaService } from '../../prisma/prisma.service';
 import { PrefectureRepositoryPort } from '../domain/prefecture.repository.port';
 import { Prefecture } from '../domain/prefectures.model';
@@ -77,8 +78,7 @@ export class PrefectureRepository implements PrefectureRepositoryPort {
         'meta' in e &&
         e.code === 'P2002'
       ) {
-        const meta = e.meta as { target?: string[] } | undefined;
-        const field = meta?.target?.join(', ') || '不明なフィールド';
+        const field = getUniqueConstraintFields(e.meta);
         throw new ConflictException(`指定された ${field} は既に存在します。`);
       }
       throw e;

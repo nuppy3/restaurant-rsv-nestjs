@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { getUniqueConstraintFields } from '../../common/infrastructure/prisma-unique-constraint';
 import { RegionRepositoryPort } from '../domain/region.repository.port';
 import { Region } from '../domain/regions.model';
 import { PrismaService } from './../../prisma/prisma.service';
@@ -162,8 +163,7 @@ export class RegionRepository implements RegionRepositoryPort {
       if (e && typeof e === 'object' && 'code' in e && 'meta' in e) {
         // P2002:一意制約エラー
         if (e.code === 'P2002') {
-          const meta = e.meta as { target?: string[] } | undefined;
-          const field = meta?.target?.join(', ') || '不明なフィールド';
+          const field = getUniqueConstraintFields(e.meta);
           // 409 Conflictをスローし、コントローラーとNestJSのエラーハンドリング層でキャッチされる
           throw new ConflictException(`指定された ${field} は既に存在します。`);
         } else {

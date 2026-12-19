@@ -1,16 +1,20 @@
 // ■seed(初期データ投入)スクリプト
-// 実行：npx prisma db seed（package.jsonのprisma.seedに定義したコマンドが実行される）
+// 実行：npx prisma db seed（prisma.config.tsのmigrations.seedに定義したコマンドが実行される）
 // すべてupsertなので、何度実行しても同じ結果になる(冪等)。
 // 投入順：User → Region → Prefecture → City → District → Store（FKの参照先から順に作成する）
+import { PrismaPg } from '@prisma/adapter-pg';
 import * as bcrypt from 'bcrypt';
-import { PrismaClient } from '../generated/prisma';
+import { PrismaClient } from '../src/generated/prisma/client';
 import { cities } from './seed-data/cities';
 import { districts } from './seed-data/districts';
 import { prefectures } from './seed-data/prefectures';
 import { regions } from './seed-data/regions';
 import { stores } from './seed-data/stores';
 
-const prisma = new PrismaClient();
+// Prisma 7: 接続先はドライバーアダプターで渡す(DATABASE_URL は prisma.config.ts で読み込んだ環境変数)
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
 
 // seedデータの所有者となる開発用ユーザー
 // ログイン確認用のパスワードは環境変数 SEED_USER_PASSWORD で上書き可能

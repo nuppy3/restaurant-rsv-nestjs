@@ -12,5 +12,6 @@
     "dist",
     "**/*spec.ts",
     "docs",
-    "prisma"] // exclude:コンパイル対象から除外する設定(docsはdocsのtsconfig.jsonにて独自定義のため除外、prismaはseedスクリプトのため除外)
+    "prisma",
+    "prisma.config.ts"] // exclude:コンパイル対象から除外する設定(docsはdocsのtsconfig.jsonにて独自定義のため除外、prismaはseedスクリプト、prisma.config.tsはPrisma CLIの設定のため除外)
 }
