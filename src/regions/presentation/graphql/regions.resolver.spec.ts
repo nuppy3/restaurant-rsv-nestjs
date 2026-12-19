@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { PaginatedResult } from '../../../common/interfaces/paginated-result.interface';
 import { RegionStatus } from '../../../regions/domain/regions.model';
 import { RegionListReadModel } from '../../../regions/query/read-model/region-list.read-model';

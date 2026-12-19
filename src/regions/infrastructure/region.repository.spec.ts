@@ -1,7 +1,7 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
-import { Prisma, Region as PrismaRegion } from '../../../generated/prisma';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
+import { Prisma, Region as PrismaRegion } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ReconstituteRegionProps, Region } from '../domain/regions.model';
 import { RegionRepository } from './region.repository';
@@ -346,11 +346,16 @@ describe('□□□ Region Repository TEST □□□', () => {
       // を返す場合、Prisma Client は例外をスローします。
       // 一意制約、アクセス不可などは当該Errorは同じで、codeが違うだけ。
       const mockP2002Error = new PrismaClientKnownRequestError(
-        'Unique constraint failed on the fields: (`code`)',
+        'Unique constraint failed on the constraint: `Region_code_key`',
         {
           code: 'P2002',
           clientVersion: 'test-version',
-          meta: { target: ['code'] }, // 一意制約違反のフィールド
+          // 一意制約違反の制約名(Prisma 7 では meta.target ではなく、ここに入る)
+          meta: {
+            driverAdapterError: {
+              cause: { constraint: { index: 'Region_code_key' } },
+            },
+          },
         },
       );
 

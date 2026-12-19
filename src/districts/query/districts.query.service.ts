@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Prisma } from '../../../generated/prisma';
+import { Prisma } from '../../generated/prisma/client';
 import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
 import { PAGINATION } from '../../common/constants/pagination.constants';
 import { PrismaService } from '../../prisma/prisma.service';

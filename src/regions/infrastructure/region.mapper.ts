@@ -1,4 +1,4 @@
-import { Prisma, Region as PrismaRegion } from '../../../generated/prisma';
+import { Prisma, Region as PrismaRegion } from '../../generated/prisma/client';
 import { ReconstituteRegionProps, Region } from '../domain/regions.model';
 
 /**

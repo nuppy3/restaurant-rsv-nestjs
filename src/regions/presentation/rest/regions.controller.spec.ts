@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { Request as ExpressRequest } from 'express';
 import { PaginatedResult } from '../../../common/interfaces/paginated-result.interface';
 import { RegionOptionReadModel } from '../../../regions/query/read-model/region-option.read-model';

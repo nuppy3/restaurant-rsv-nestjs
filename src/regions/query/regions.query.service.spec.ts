@@ -1,8 +1,8 @@
 import { NotFoundException } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
-import { Prisma, Region as PrismaRegion } from '../../../generated/prisma';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
+import { Prisma, Region as PrismaRegion } from '../../generated/prisma/client';
 import { PAGINATION } from '../../common/constants/pagination.constants';
 import { PaginatedResult } from '../../common/interfaces/paginated-result.interface';
 import { PrismaService } from '../../prisma/prisma.service';

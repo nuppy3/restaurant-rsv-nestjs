@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { Request as ExpressRequest } from 'express';
 import { CityTreeReadModel } from '../../../cities/query/read-model/city-tree.read-model';
 import { RequestUser } from '../../../types/requestUser';

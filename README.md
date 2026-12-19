@@ -58,8 +58,11 @@ $ npm install
 # Postgresコンテナ起動(Docker Desktopを起動しておくこと)
 $ docker compose up -d
 
-# schema.prismaの内容をDBに反映(Prismaクライアントも生成される)
+# schema.prismaの内容をDBに反映
 $ npx prisma db push
+
+# Prismaクライアントを src/generated/prisma に生成(Prisma 7 から db push では生成されない。生成先は git 管理外)
+$ npx prisma generate
 
 # 初期データ投入(地方8件・都道府県47件・都市8件・地区7件・店舗10件・seedユーザー1件)
 $ npx prisma db seed

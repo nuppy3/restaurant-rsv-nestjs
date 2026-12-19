@@ -4,7 +4,7 @@ import { Prefecture } from '../prefectures/domain/prefectures.model';
 // uuidはDBでデフォルト登録するため不要
 // import { v4 as uuid } from 'uuid';
 import { ConfigService } from '@nestjs/config';
-import { Prisma } from '../../generated/prisma';
+import { Prisma } from '../generated/prisma/client';
 import { PaginatedResult } from '../common/interfaces/paginated-result.interface';
 import { PrefecturesQueryService } from '../prefectures/query/prefectures.query.service';
 import { PrismaService } from '../prisma/prisma.service';
