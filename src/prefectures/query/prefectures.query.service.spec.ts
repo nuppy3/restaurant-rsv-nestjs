@@ -1,7 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { Prefecture as PrismaPrefecture } from 'generated/prisma';
+import { Prefecture as PrismaPrefecture } from '../../../generated/prisma';
 import { PAGINATION } from '../../common/constants/pagination.constants';
 import { PrismaService } from '../../prisma/prisma.service';
 import {

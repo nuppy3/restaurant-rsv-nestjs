@@ -2,7 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
-import { City as PrismaCity } from 'generated/prisma';
+import { City as PrismaCity } from '../../../generated/prisma';
 import { PAGINATION } from '../../common/constants/pagination.constants';
 import { DistrictStatus } from '../../districts/domain/districts.model';
 import { PrismaService } from '../../prisma/prisma.service';

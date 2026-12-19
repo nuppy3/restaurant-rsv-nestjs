@@ -1,4 +1,7 @@
-import { Prisma, Prefecture as PrismaPrefecture } from 'generated/prisma';
+import {
+  Prisma,
+  Prefecture as PrismaPrefecture,
+} from '../../../generated/prisma';
 import {
   Prefecture,
   ReconstitutePrefectureProps,

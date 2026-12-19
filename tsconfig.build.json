@@ -1,5 +1,11 @@
 {
   "extends": "./tsconfig.json",
+  // TS 6 から rootDir の既定値が tsconfig のある場所になった。明示しないと dist/src/main.js に出力され、start:prod(node dist/main)が壊れる
+  // tsBuildInfoFile も dist の中に置く(dist の外に残ると、deleteOutDir で dist を消した後に「変更なし」と判断され、何も出力されなくなる)
+  "compilerOptions": {
+    "rootDir": "./src",
+    "tsBuildInfoFile": "./dist/tsconfig.build.tsbuildinfo"
+  },
   "exclude": [
     "node_modules",
     "test",

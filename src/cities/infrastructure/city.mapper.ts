@@ -1,4 +1,4 @@
-import { City as PrismaCity, Prisma } from 'generated/prisma';
+import { City as PrismaCity, Prisma } from '../../../generated/prisma';
 import { City, ReconstituteCityProps } from '../domain/cities.model';
 
 /**
